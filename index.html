@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Escolha e Crie — Gerador de Histórias</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="container">
+    <header class="hero">
+      <span class="badge">Jogo de Histórias</span>
+      <h1>Escolha e Crie</h1>
+      <p class="subtitle">Pequenas escolhas podem gerar grandes histórias!</p>
+    </header>
+
+    <main>
+      <section class="choices-panel" aria-label="Escolhas da história">
+        <!-- Pergunta 1 -->
+        <div class="question-group">
+          <h2>1. Quem é o personagem?</h2>
+          <div class="options" data-category="personagem">
+            <button type="button" class="option-card" data-value="crianca">
+              <span class="emoji" aria-hidden="true">🧒</span>
+              <span class="label">Criança</span>
+            </button>
+            <button type="button" class="option-card" data-value="mago">
+              <span class="emoji" aria-hidden="true">🧙</span>
+              <span class="label">Mago</span>
+            </button>
+            <button type="button" class="option-card" data-value="cachorro">
+              <span class="emoji" aria-hidden="true">🐶</span>
+              <span class="label">Cachorro</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Pergunta 2 -->
+        <div class="question-group">
+          <h2>2. Onde a história acontece?</h2>
+          <div class="options" data-category="lugar">
+            <button type="button" class="option-card" data-value="castelo">
+              <span class="emoji" aria-hidden="true">🏰</span>
+              <span class="label">Castelo</span>
+            </button>
+            <button type="button" class="option-card" data-value="floresta">
+              <span class="emoji" aria-hidden="true">🌲</span>
+              <span class="label">Floresta</span>
+            </button>
+            <button type="button" class="option-card" data-value="praia">
+              <span class="emoji" aria-hidden="true">🏖️</span>
+              <span class="label">Praia</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Pergunta 3 -->
+        <div class="question-group">
+          <h2>3. O que acontece?</h2>
+          <div class="options" data-category="acontecimento">
+            <button type="button" class="option-card" data-value="chave">
+              <span class="emoji" aria-hidden="true">🗝️</span>
+              <span class="label">Encontrou uma chave</span>
+            </button>
+            <button type="button" class="option-card" data-value="mapa">
+              <span class="emoji" aria-hidden="true">🗺️</span>
+              <span class="label">Achou um mapa</span>
+            </button>
+            <button type="button" class="option-card" data-value="caixa">
+              <span class="emoji" aria-hidden="true">📦</span>
+              <span class="label">Recebeu uma caixa misteriosa</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button type="button" id="btn-sortear" class="btn btn-secondary">
+            🎲 Sortear tudo
+          </button>
+          <button type="button" id="btn-gerar" class="btn btn-primary" disabled>
+            ✨ Criar História
+          </button>
+        </div>
+      </section>
+
+      <section id="story-section" class="story-card hidden" aria-live="polite">
+        <div class="story-tags" id="story-tags"></div>
+        <h2 id="story-title" class="story-title"></h2>
+        <div id="story-body" class="story-body"></div>
+
+        <div class="story-actions">
+          <button type="button" id="btn-jogar" class="btn btn-play">
+            🎮 Jogar esta história!
+          </button>
+          <button type="button" id="btn-outra" class="btn btn-primary">
+            🔄 Gerar outra variação
+          </button>
+          <button type="button" id="btn-copiar" class="btn btn-secondary">
+            📋 Copiar história
+          </button>
+        </div>
+      </section>
+
+      <section id="game-section" class="game-card hidden" aria-label="Mini-jogo da história">
+        <div class="game-header">
+          <div>
+            <h2 id="game-title" class="game-title">Aventura Interativa</h2>
+            <p id="game-objective" class="game-objective"></p>
+          </div>
+          <div class="game-header-actions">
+            <button type="button" id="btn-reiniciar" class="btn btn-secondary btn-sm">
+              🔄 Reiniciar
+            </button>
+            <button type="button" id="btn-fechar-jogo" class="btn btn-secondary btn-sm">
+              ✖️ Fechar
+            </button>
+          </div>
+        </div>
+
+        <div class="canvas-wrapper">
+          <canvas id="game-canvas" width="760" height="360"></canvas>
+        </div>
+
+        <div class="controls-bar" aria-label="Controles do jogo">
+          <span><kbd>A</kbd> <kbd>D</kbd> ou <kbd>←</kbd> <kbd>→</kbd> Andar</span>
+          <span><kbd>Shift</kbd> Correr</span>
+          <span><kbd>Espaço</kbd> ou <kbd>W</kbd>/<kbd>↑</kbd> Pular</span>
+          <span><kbd>Clique</kbd> Atacar</span>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="script.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
