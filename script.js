@@ -4,115 +4,291 @@ const state = {
   acontecimento: null,
 };
 
-const DATA = {
-  personagem: {
-    crianca: {
-      rotulo: "🧒 Criança",
-      sujeito: "uma criança muito curiosa",
-      artigo: "a pequena exploradora",
-      pronome: "ela",
-      acaoTipica: "guardou o achado na mochila e decidiu investigar",
-    },
-    mago: {
-      rotulo: "🧙 Mago",
-      sujeito: "um mago distraído",
-      artigo: "o velho feiticeiro",
-      pronome: "ele",
-      acaoTipica: "ajustou o chapéu pontudo e murmurou um feitiço de proteção",
-    },
-    cachorro: {
-      rotulo: "🐶 Cachorro",
-      sujeito: "um cachorro farejador",
-      artigo: "o cãozinho corajoso",
-      pronome: "ele",
-      acaoTipica: "abanou o rabo animado e deu três latidos de descoberta",
-    },
+let currentLang = "pt";
+let lastStoryIndices = null;
+
+const UI_TEXT = {
+  pt: {
+    htmlLang: "pt-BR",
+    pageTitle: "Escolha e Crie — Gerador de Histórias",
+    langButton: "🌐 English",
+    badge: "Jogo de Histórias",
+    mainTitle: "Escolha e Crie",
+    subtitle: "Pequenas escolhas podem gerar grandes histórias!",
+    q1: "1. Quem é o personagem?",
+    q2: "2. Onde a história acontece?",
+    q3: "3. O que acontece?",
+    opt_crianca: "Criança",
+    opt_mago: "Mago",
+    opt_cachorro: "Cachorro",
+    opt_castelo: "Castelo",
+    opt_floresta: "Floresta",
+    opt_praia: "Praia",
+    opt_chave: "Encontrou uma chave",
+    opt_mapa: "Achou um mapa",
+    opt_caixa: "Recebeu uma caixa misteriosa",
+    btnSortear: "🎲 Sortear tudo",
+    btnGerar: "✨ Criar História",
+    btnJogar: "🎮 Jogar esta história!",
+    btnOutra: "🔄 Gerar outra variação",
+    btnCopiar: "📋 Copiar história",
+    btnCopiado: "✅ Copiada!",
+    copyAlert: "Não foi possível copiar automaticamente. Selecione o texto da história para copiar.",
+    btnReiniciar: "🔄 Reiniciar",
+    btnFechar: "✖️ Fechar",
+    controlsHtml: `
+      <span><kbd>A</kbd> <kbd>D</kbd> ou <kbd>←</kbd> <kbd>→</kbd> Andar</span>
+      <span><kbd>Shift</kbd> Correr</span>
+      <span><kbd>Espaço</kbd> ou <kbd>W</kbd>/<kbd>↑</kbd> Pular</span>
+      <span><kbd>Clique</kbd> Atacar</span>
+    `,
   },
-  lugar: {
-    castelo: {
-      rotulo: "🏰 Castelo",
-      noLugar: "no alto de um castelo antigo",
-      doLugar: "do Castelo",
-      clima: "onde os corredores de pedra ecoavam segredos esquecidos",
-      detalhe: "atrás de uma tapeçaria empoeirada",
-    },
-    floresta: {
-      rotulo: "🌲 Floresta",
-      noLugar: "no coração de uma floresta encantada",
-      doLugar: "da Floresta",
-      clima: "onde as árvores pareciam sussurrar histórias ao vento",
-      detalhe: "entre as raízes de um carvalho gigante",
-    },
-    praia: {
-      rotulo: "🏖️ Praia",
-      noLugar: "em uma praia quase deserta",
-      doLugar: "da Praia",
-      clima: "enquanto as ondas desenhavam linhas brilhantes na areia",
-      detalhe: "perto de rochas cobertas por conchas coloridas",
-    },
-  },
-  acontecimento: {
-    chave: {
-      rotulo: "🗝️ Encontrou uma chave",
-      tituloObjeto: "a Chave",
-      descoberta: "encontrou uma chave dourada que brilhava mesmo na sombra",
-      enigma: "A chave tinha um símbolo gravado que começou a pulsar suavemente, apontando para uma porta escondida que ninguém havia notado antes.",
-    },
-    mapa: {
-      rotulo: "🗺️ Achou um mapa",
-      tituloObjeto: "o Mapa",
-      descoberta: "achou um mapa enrolado com tinta que mudava de cor sozinha",
-      enigma: "Assim que o papel foi aberto, uma trilha pontilhada surgiu diante dos seus olhos, indicando três passos para um lugar secreto.",
-    },
-    caixa: {
-      rotulo: "📦 Recebeu uma caixa misteriosa",
-      tituloObjeto: "a Caixa Misteriosa",
-      descoberta: "recebeu uma caixa misteriosa sem remetente, amarrada com um laço prateado",
-      enigma: "De dentro da caixa vinha um som suave, como risadas distantes e sininhos tocando em ritmo de aventura.",
-    },
+  en: {
+    htmlLang: "en",
+    pageTitle: "Choose & Create — Story Generator",
+    langButton: "🌐 Português",
+    badge: "Story Game",
+    mainTitle: "Choose & Create",
+    subtitle: "Small choices can spark big stories!",
+    q1: "1. Who is the character?",
+    q2: "2. Where does the story happen?",
+    q3: "3. What happens?",
+    opt_crianca: "Kid",
+    opt_mago: "Wizard",
+    opt_cachorro: "Dog",
+    opt_castelo: "Castle",
+    opt_floresta: "Forest",
+    opt_praia: "Beach",
+    opt_chave: "Found a key",
+    opt_mapa: "Found a map",
+    opt_caixa: "Received a mystery box",
+    btnSortear: "🎲 Randomize all",
+    btnGerar: "✨ Create Story",
+    btnJogar: "🎮 Play this story!",
+    btnOutra: "🔄 New variation",
+    btnCopiar: "📋 Copy story",
+    btnCopiado: "✅ Copied!",
+    copyAlert: "Could not copy automatically. Please select the story text to copy it.",
+    btnReiniciar: "🔄 Restart",
+    btnFechar: "✖️ Close",
+    controlsHtml: `
+      <span><kbd>A</kbd> <kbd>D</kbd> or <kbd>←</kbd> <kbd>→</kbd> Move</span>
+      <span><kbd>Shift</kbd> Sprint</span>
+      <span><kbd>Space</kbd> or <kbd>W</kbd>/<kbd>↑</kbd> Jump</span>
+      <span><kbd>Click</kbd> Attack</span>
+    `,
   },
 };
 
-const REVESES = [
-  "No meio do caminho, uma névoa colorida apareceu de repente e tentou confundir a direção. Foi preciso observar os detalhes com calma para não se perder.",
-  "De súbito, um guardião inesperado — uma coruja falante com óculos redondos — surgiu fazendo uma charada antes de liberar a passagem.",
-  "Antes que pudesse comemorar, o vento soprou forte e quase levou tudo embora, exigindo um salto rápido e muita criatividade.",
-  "Logo adiante, havia um pequeno obstáculo brilhante que só se abria para quem demonstrasse gentileza e coragem.",
-];
+const STORY_CONTENT = {
+  pt: {
+    personagem: {
+      crianca: {
+        rotulo: "🧒 Criança",
+        sujeito: "uma criança muito curiosa",
+        artigo: "a pequena exploradora",
+        pronome: "ela",
+        acaoTipica: "guardou o achado na mochila e decidiu investigar",
+      },
+      mago: {
+        rotulo: "🧙 Mago",
+        sujeito: "um mago distraído",
+        artigo: "o velho feiticeiro",
+        pronome: "ele",
+        acaoTipica: "ajustou o chapéu pontudo e murmurou um feitiço de proteção",
+      },
+      cachorro: {
+        rotulo: "🐶 Cachorro",
+        sujeito: "um cachorro farejador",
+        artigo: "o cãozinho corajoso",
+        pronome: "ele",
+        acaoTipica: "abanou o rabo animado e deu três latidos de descoberta",
+      },
+    },
+    lugar: {
+      castelo: {
+        rotulo: "🏰 Castelo",
+        noLugar: "no alto de um castelo antigo",
+        doLugar: "do Castelo",
+        clima: "onde os corredores de pedra ecoavam segredos esquecidos",
+        detalhe: "atrás de uma tapeçaria empoeirada",
+      },
+      floresta: {
+        rotulo: "🌲 Floresta",
+        noLugar: "no coração de uma floresta encantada",
+        doLugar: "da Floresta",
+        clima: "onde as árvores pareciam sussurrar histórias ao vento",
+        detalhe: "entre as raízes de um carvalho gigante",
+      },
+      praia: {
+        rotulo: "🏖️ Praia",
+        noLugar: "em uma praia quase deserta",
+        doLugar: "da Praia",
+        clima: "enquanto as ondas desenhavam linhas brilhantes na areia",
+        detalhe: "perto de rochas cobertas por conchas coloridas",
+      },
+    },
+    acontecimento: {
+      chave: {
+        rotulo: "🗝️ Encontrou uma chave",
+        tituloObjeto: "a Chave",
+        descoberta: "encontrou uma chave dourada que brilhava mesmo na sombra",
+        enigma: "A chave tinha um símbolo gravado que começou a pulsar suavemente, apontando para uma porta escondida que ninguém havia notado antes.",
+      },
+      mapa: {
+        rotulo: "🗺️ Achou um mapa",
+        tituloObjeto: "o Mapa",
+        descoberta: "achou um mapa enrolado com tinta que mudava de cor sozinha",
+        enigma: "Assim que o papel foi aberto, uma trilha pontilhada surgiu diante dos seus olhos, indicando três passos para um lugar secreto.",
+      },
+      caixa: {
+        rotulo: "📦 Recebeu uma caixa misteriosa",
+        tituloObjeto: "a Caixa Misteriosa",
+        descoberta: "recebeu uma caixa misteriosa sem remetente, amarrada com um laço prateado",
+        enigma: "De dentro da caixa vinha um som suave, como risadas distantes e sininhos tocando em ritmo de aventura.",
+      },
+    },
+    reveses: [
+      "No meio do caminho, uma névoa colorida apareceu de repente e tentou confundir a direção. Foi preciso observar os detalhes com calma para não se perder.",
+      "De súbito, um guardião inesperado — uma coruja falante com óculos redondos — surgiu fazendo uma charada antes de liberar a passagem.",
+      "Antes que pudesse comemorar, o vento soprou forte e quase levou tudo embora, exigindo um salto rápido e muita criatividade.",
+      "Logo adiante, havia um pequeno obstáculo brilhante que só se abria para quem demonstrasse gentileza e coragem.",
+    ],
+    desfechos: [
+      "No fim, o segredo revelou uma lembrança mágica e um novo amigo para todas as próximas aventuras.",
+      "Quando o mistério se resolveu, o lugar inteiro ficou mais iluminado, provando que pequenas escolhas realmente criam grandes histórias.",
+      "E assim, com o coração cheio de alegria, descobriu que o maior tesouro não era o objeto, mas a coragem de seguir até o final.",
+      "Depois daquele dia, ninguém mais duvidou de que qualquer passeio comum pode virar uma lenda inesquecível.",
+    ],
+    titulos: [
+      (p, l, a) => `O Segredo d${a.tituloObjeto.slice(0, 1).toLowerCase() === "a" ? "a" : "o"} ${a.tituloObjeto.slice(2)} ${l.doLugar}`,
+      (p, l, a) => `${p.artigo.charAt(0).toUpperCase() + p.artigo.slice(1)} e ${a.tituloObjeto}`,
+      (p, l, a) => `Uma Aventura ${l.doLugar}: ${a.tituloObjeto}`,
+      (p, l, a) => `O Mistério ${l.doLugar}`,
+    ],
+    buildParagraphs: (p, l, a, reves, desfecho) => [
+      `Era uma vez ${p.sujeito} que estava ${l.noLugar}, ${l.clima}.`,
+      `Enquanto explorava ${l.detalhe}, ${p.artigo} ${a.descoberta}. Sem pensar duas vezes, ${p.pronome} ${p.acaoTipica}.`,
+      `${a.enigma} ${reves}`,
+      desfecho,
+    ],
+  },
+  en: {
+    personagem: {
+      crianca: {
+        rotulo: "🧒 Kid",
+        sujeito: "a very curious kid",
+        artigo: "the young explorer",
+        pronome: "they",
+        acaoTipica: "tucked the discovery into a backpack and decided to investigate",
+      },
+      mago: {
+        rotulo: "🧙 Wizard",
+        sujeito: "an absent-minded wizard",
+        artigo: "the old sorcerer",
+        pronome: "he",
+        acaoTipica: "adjusted his pointy hat and whispered a protection spell",
+      },
+      cachorro: {
+        rotulo: "🐶 Dog",
+        sujeito: "a clever sniffer dog",
+        artigo: "the brave pup",
+        pronome: "he",
+        acaoTipica: "wagged his tail excitedly and let out three discovery barks",
+      },
+    },
+    lugar: {
+      castelo: {
+        rotulo: "🏰 Castle",
+        noLugar: "at the top of an ancient castle",
+        doLugar: "Castle",
+        clima: "where stone hallways echoed with forgotten secrets",
+        detalhe: "behind a dusty tapestry",
+      },
+      floresta: {
+        rotulo: "🌲 Forest",
+        noLugar: "deep inside an enchanted forest",
+        doLugar: "Forest",
+        clima: "where the trees seemed to whisper stories in the wind",
+        detalhe: "between the roots of a giant oak tree",
+      },
+      praia: {
+        rotulo: "🏖️ Beach",
+        noLugar: "on a quiet, sunlit beach",
+        doLugar: "Beach",
+        clima: "while gentle waves drew shining lines across the sand",
+        detalhe: "near rocks covered in colorful seashells",
+      },
+    },
+    acontecimento: {
+      chave: {
+        rotulo: "🗝️ Found a key",
+        tituloObjeto: "the Key",
+        descoberta: "found a golden key that glowed even in the shadows",
+        enigma: "The key had an engraved symbol that began to pulse softly, pointing toward a hidden door nobody had noticed before.",
+      },
+      mapa: {
+        rotulo: "🗺️ Found a map",
+        tituloObjeto: "the Map",
+        descoberta: "found a rolled-up map drawn with ink that changed colors on its own",
+        enigma: "As soon as the paper opened, a dotted trail appeared before their eyes, marking three steps to a secret spot.",
+      },
+      caixa: {
+        rotulo: "📦 Received a mystery box",
+        tituloObjeto: "the Mystery Box",
+        descoberta: "received a mystery box with no sender, tied with a silver ribbon",
+        enigma: "From inside the box came a gentle sound, like distant laughter and tiny bells ringing in an adventurous rhythm.",
+      },
+    },
+    reveses: [
+      "Along the way, a colorful mist suddenly rolled in and tried to blur the path. It took calm observation to avoid getting lost.",
+      "Suddenly, an unexpected guardian — a talking owl wearing round glasses — appeared with a riddle before letting anyone pass.",
+      "Before celebrating, a strong gust of wind nearly blew everything away, calling for a quick leap and plenty of creativity.",
+      "Just ahead stood a shimmering little barrier that would only open for someone who showed kindness and courage.",
+    ],
+    desfechos: [
+      "In the end, the secret revealed a magical memory and a new friend for every adventure to come.",
+      "Once the mystery was solved, the whole place grew brighter, proving that small choices truly spark big stories.",
+      "And so, with a heart full of joy, they discovered the greatest treasure wasn't the object itself, but the courage to see it through.",
+      "After that day, nobody ever doubted that an ordinary walk can turn into an unforgettable legend.",
+    ],
+    titulos: [
+      (p, l, a) => `The Secret of ${a.tituloObjeto.replace("the ", "the ")} in the ${l.doLugar}`,
+      (p, l, a) => `${p.artigo.charAt(0).toUpperCase() + p.artigo.slice(1)} and ${a.tituloObjeto}`,
+      (p, l, a) => `A ${l.doLugar} Adventure: ${a.tituloObjeto.charAt(0).toUpperCase() + a.tituloObjeto.slice(1)}`,
+      (p, l, a) => `The ${l.doLugar} Mystery`,
+    ],
+    buildParagraphs: (p, l, a, reves, desfecho) => [
+      `Once upon a time, there was ${p.sujeito} ${l.noLugar}, ${l.clima}.`,
+      `While exploring ${l.detalhe}, ${p.artigo} ${a.descoberta}. Without hesitation, ${p.pronome} ${p.acaoTipica}.`,
+      `${a.enigma} ${reves}`,
+      desfecho,
+    ],
+  },
+};
 
-const DESFECHOS = [
-  "No fim, o segredo revelou uma lembrança mágica e um novo amigo para todas as próximas aventuras.",
-  "Quando o mistério se resolveu, o lugar inteiro ficou mais iluminado, provando que pequenas escolhas realmente criam grandes histórias.",
-  "E assim, com o coração cheio de alegria, descobriu que o maior tesouro não era o objeto, mas a coragem de seguir até o final.",
-  "Depois daquele dia, ninguém mais duvidou de que qualquer passeio comum pode virar uma lenda inesquecível.",
-];
-
-const TITULOS = [
-  (p, l, a) => `O Segredo d${a.tituloObjeto.slice(0, 1).toLowerCase() === "a" ? "a" : "o"} ${a.tituloObjeto.slice(2)} ${l.doLugar}`,
-  (p, l, a) => `${p.artigo.charAt(0).toUpperCase() + p.artigo.slice(1)} e ${a.tituloObjeto}`,
-  (p, l, a) => `Uma Aventura ${l.doLugar}: ${a.tituloObjeto}`,
-  (p, l, a) => `O Mistério ${l.doLugar}`,
-];
-
-function pickRandom(list) {
-  return list[Math.floor(Math.random() * list.length)];
+function randomIndex(list) {
+  return Math.floor(Math.random() * list.length);
 }
 
-function generateStory(personagemKey, lugarKey, acontecimentoKey) {
-  const p = DATA.personagem[personagemKey];
-  const l = DATA.lugar[lugarKey];
-  const a = DATA.acontecimento[acontecimentoKey];
+function generateStory(personagemKey, lugarKey, acontecimentoKey, indices = null) {
+  const content = STORY_CONTENT[currentLang];
+  const p = content.personagem[personagemKey];
+  const l = content.lugar[lugarKey];
+  const a = content.acontecimento[acontecimentoKey];
 
-  const title = pickRandom(TITULOS)(p, l, a);
-  const reves = pickRandom(REVESES);
-  const desfecho = pickRandom(DESFECHOS);
+  const chosen = indices || {
+    titleIdx: randomIndex(content.titulos),
+    revesIdx: randomIndex(content.reveses),
+    desfechoIdx: randomIndex(content.desfechos),
+  };
 
-  const paragrafos = [
-    `Era uma vez ${p.sujeito} que estava ${l.noLugar}, ${l.clima}.`,
-    `Enquanto explorava ${l.detalhe}, ${p.artigo} ${a.descoberta}. Sem pensar duas vezes, ${p.pronome} ${p.acaoTipica}.`,
-    `${a.enigma} ${reves}`,
-    desfecho,
-  ];
+  lastStoryIndices = chosen;
+
+  const title = content.titulos[chosen.titleIdx](p, l, a);
+  const reves = content.reveses[chosen.revesIdx];
+  const desfecho = content.desfechos[chosen.desfechoIdx];
+  const paragrafos = content.buildParagraphs(p, l, a, reves, desfecho);
 
   return {
     title,
@@ -127,10 +303,27 @@ const btnSortear = document.getElementById("btn-sortear");
 const btnOutra = document.getElementById("btn-outra");
 const btnCopiar = document.getElementById("btn-copiar");
 const btnJogar = document.getElementById("btn-jogar");
+const btnLang = document.getElementById("btn-lang");
+const controlsBar = document.getElementById("controls-bar");
 const storySection = document.getElementById("story-section");
 const storyTags = document.getElementById("story-tags");
 const storyTitle = document.getElementById("story-title");
 const storyBody = document.getElementById("story-body");
+
+function applyLanguageUI() {
+  const t = UI_TEXT[currentLang];
+  document.documentElement.lang = t.htmlLang;
+  document.title = t.pageTitle;
+  btnLang.textContent = t.langButton;
+  controlsBar.innerHTML = t.controlsHtml;
+
+  document.querySelectorAll("[data-i18n]").forEach((el) => {
+    const key = el.dataset.i18n;
+    if (t[key]) {
+      el.textContent = t[key];
+    }
+  });
+}
 
 function updateUI() {
   optionButtons.forEach((btn) => {
@@ -142,13 +335,14 @@ function updateUI() {
   btnGerar.disabled = !ready;
 }
 
-function renderStory() {
+function renderStory(reuseIndices = false) {
   if (!state.personagem || !state.lugar || !state.acontecimento) return;
 
   const { title, paragrafos, tags } = generateStory(
     state.personagem,
     state.lugar,
-    state.acontecimento
+    state.acontecimento,
+    reuseIndices ? lastStoryIndices : null
   );
 
   storyTags.innerHTML = tags.map((tag) => `<span class="tag">${tag}</span>`).join("");
@@ -156,10 +350,12 @@ function renderStory() {
   storyBody.innerHTML = paragrafos.map((text) => `<p>${text}</p>`).join("");
 
   storySection.classList.remove("hidden");
-  storySection.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  if (!reuseIndices) {
+    storySection.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }
 
-  if (window.updateGameIfOpen) {
-    window.updateGameIfOpen(state, title);
+  if (window.updateGameIfOpen && !reuseIndices) {
+    window.updateGameIfOpen(state, title, currentLang);
   }
 }
 
@@ -171,36 +367,55 @@ optionButtons.forEach((btn) => {
   });
 });
 
-btnGerar.addEventListener("click", renderStory);
-btnOutra.addEventListener("click", renderStory);
+btnGerar.addEventListener("click", () => renderStory(false));
+btnOutra.addEventListener("click", () => renderStory(false));
 
 btnJogar.addEventListener("click", () => {
   if (window.startStoryGame) {
-    window.startStoryGame(state, storyTitle.textContent);
+    window.startStoryGame(state, storyTitle.textContent, currentLang);
   }
 });
 
 btnSortear.addEventListener("click", () => {
-  state.personagem = pickRandom(Object.keys(DATA.personagem));
-  state.lugar = pickRandom(Object.keys(DATA.lugar));
-  state.acontecimento = pickRandom(Object.keys(DATA.acontecimento));
+  const keysP = Object.keys(STORY_CONTENT[currentLang].personagem);
+  const keysL = Object.keys(STORY_CONTENT[currentLang].lugar);
+  const keysA = Object.keys(STORY_CONTENT[currentLang].acontecimento);
+
+  state.personagem = keysP[randomIndex(keysP)];
+  state.lugar = keysL[randomIndex(keysL)];
+  state.acontecimento = keysA[randomIndex(keysA)];
   updateUI();
-  renderStory();
+  renderStory(false);
 });
 
 btnCopiar.addEventListener("click", async () => {
+  const t = UI_TEXT[currentLang];
   const texto = `${storyTitle.textContent}\n\n${Array.from(storyBody.querySelectorAll("p"))
     .map((p) => p.textContent)
     .join("\n\n")}`;
 
   try {
     await navigator.clipboard.writeText(texto);
-    const original = btnCopiar.textContent;
-    btnCopiar.textContent = "✅ Copiada!";
+    btnCopiar.textContent = t.btnCopiado;
     setTimeout(() => {
-      btnCopiar.textContent = original;
+      btnCopiar.textContent = UI_TEXT[currentLang].btnCopiar;
     }, 1800);
   } catch {
-    alert("Não foi possível copiar automaticamente. Selecione o texto da história para copiar.");
+    alert(t.copyAlert);
   }
 });
+
+btnLang.addEventListener("click", () => {
+  currentLang = currentLang === "pt" ? "en" : "pt";
+  applyLanguageUI();
+
+  if (!storySection.classList.contains("hidden")) {
+    renderStory(true);
+  }
+
+  if (window.setGameLanguage) {
+    window.setGameLanguage(currentLang, storyTitle.textContent);
+  }
+});
+
+applyLanguageUI();

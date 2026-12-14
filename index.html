@@ -9,75 +9,80 @@
 <body>
   <div class="container">
     <header class="hero">
-      <span class="badge">Jogo de Histórias</span>
-      <h1>Escolha e Crie</h1>
-      <p class="subtitle">Pequenas escolhas podem gerar grandes histórias!</p>
+      <div class="hero-bar">
+        <span class="badge" data-i18n="badge">Jogo de Histórias</span>
+        <button type="button" id="btn-lang" class="btn btn-secondary btn-sm lang-toggle">
+          🌐 English
+        </button>
+      </div>
+      <h1 data-i18n="mainTitle">Escolha e Crie</h1>
+      <p class="subtitle" data-i18n="subtitle">Pequenas escolhas podem gerar grandes histórias!</p>
     </header>
 
     <main>
       <section class="choices-panel" aria-label="Escolhas da história">
         <!-- Pergunta 1 -->
         <div class="question-group">
-          <h2>1. Quem é o personagem?</h2>
+          <h2 data-i18n="q1">1. Quem é o personagem?</h2>
           <div class="options" data-category="personagem">
             <button type="button" class="option-card" data-value="crianca">
               <span class="emoji" aria-hidden="true">🧒</span>
-              <span class="label">Criança</span>
+              <span class="label" data-i18n="opt_crianca">Criança</span>
             </button>
             <button type="button" class="option-card" data-value="mago">
               <span class="emoji" aria-hidden="true">🧙</span>
-              <span class="label">Mago</span>
+              <span class="label" data-i18n="opt_mago">Mago</span>
             </button>
             <button type="button" class="option-card" data-value="cachorro">
               <span class="emoji" aria-hidden="true">🐶</span>
-              <span class="label">Cachorro</span>
+              <span class="label" data-i18n="opt_cachorro">Cachorro</span>
             </button>
           </div>
         </div>
 
         <!-- Pergunta 2 -->
         <div class="question-group">
-          <h2>2. Onde a história acontece?</h2>
+          <h2 data-i18n="q2">2. Onde a história acontece?</h2>
           <div class="options" data-category="lugar">
             <button type="button" class="option-card" data-value="castelo">
               <span class="emoji" aria-hidden="true">🏰</span>
-              <span class="label">Castelo</span>
+              <span class="label" data-i18n="opt_castelo">Castelo</span>
             </button>
             <button type="button" class="option-card" data-value="floresta">
               <span class="emoji" aria-hidden="true">🌲</span>
-              <span class="label">Floresta</span>
+              <span class="label" data-i18n="opt_floresta">Floresta</span>
             </button>
             <button type="button" class="option-card" data-value="praia">
               <span class="emoji" aria-hidden="true">🏖️</span>
-              <span class="label">Praia</span>
+              <span class="label" data-i18n="opt_praia">Praia</span>
             </button>
           </div>
         </div>
 
         <!-- Pergunta 3 -->
         <div class="question-group">
-          <h2>3. O que acontece?</h2>
+          <h2 data-i18n="q3">3. O que acontece?</h2>
           <div class="options" data-category="acontecimento">
             <button type="button" class="option-card" data-value="chave">
               <span class="emoji" aria-hidden="true">🗝️</span>
-              <span class="label">Encontrou uma chave</span>
+              <span class="label" data-i18n="opt_chave">Encontrou uma chave</span>
             </button>
             <button type="button" class="option-card" data-value="mapa">
               <span class="emoji" aria-hidden="true">🗺️</span>
-              <span class="label">Achou um mapa</span>
+              <span class="label" data-i18n="opt_mapa">Achou um mapa</span>
             </button>
             <button type="button" class="option-card" data-value="caixa">
               <span class="emoji" aria-hidden="true">📦</span>
-              <span class="label">Recebeu uma caixa misteriosa</span>
+              <span class="label" data-i18n="opt_caixa">Recebeu uma caixa misteriosa</span>
             </button>
           </div>
         </div>
 
         <div class="actions">
-          <button type="button" id="btn-sortear" class="btn btn-secondary">
+          <button type="button" id="btn-sortear" class="btn btn-secondary" data-i18n="btnSortear">
             🎲 Sortear tudo
           </button>
-          <button type="button" id="btn-gerar" class="btn btn-primary" disabled>
+          <button type="button" id="btn-gerar" class="btn btn-primary" data-i18n="btnGerar" disabled>
             ✨ Criar História
           </button>
         </div>
@@ -89,13 +94,13 @@
         <div id="story-body" class="story-body"></div>
 
         <div class="story-actions">
-          <button type="button" id="btn-jogar" class="btn btn-play">
+          <button type="button" id="btn-jogar" class="btn btn-play" data-i18n="btnJogar">
             🎮 Jogar esta história!
           </button>
-          <button type="button" id="btn-outra" class="btn btn-primary">
+          <button type="button" id="btn-outra" class="btn btn-primary" data-i18n="btnOutra">
             🔄 Gerar outra variação
           </button>
-          <button type="button" id="btn-copiar" class="btn btn-secondary">
+          <button type="button" id="btn-copiar" class="btn btn-secondary" data-i18n="btnCopiar">
             📋 Copiar história
           </button>
         </div>
@@ -108,10 +113,10 @@
             <p id="game-objective" class="game-objective"></p>
           </div>
           <div class="game-header-actions">
-            <button type="button" id="btn-reiniciar" class="btn btn-secondary btn-sm">
+            <button type="button" id="btn-reiniciar" class="btn btn-secondary btn-sm" data-i18n="btnReiniciar">
               🔄 Reiniciar
             </button>
-            <button type="button" id="btn-fechar-jogo" class="btn btn-secondary btn-sm">
+            <button type="button" id="btn-fechar-jogo" class="btn btn-secondary btn-sm" data-i18n="btnFechar">
               ✖️ Fechar
             </button>
           </div>
@@ -121,7 +126,7 @@
           <canvas id="game-canvas" width="760" height="360"></canvas>
         </div>
 
-        <div class="controls-bar" aria-label="Controles do jogo">
+        <div class="controls-bar" id="controls-bar" aria-label="Controles do jogo">
           <span><kbd>A</kbd> <kbd>D</kbd> ou <kbd>←</kbd> <kbd>→</kbd> Andar</span>
           <span><kbd>Shift</kbd> Correr</span>
           <span><kbd>Espaço</kbd> ou <kbd>W</kbd>/<kbd>↑</kbd> Pular</span>

@@ -37,6 +37,20 @@ body {
   margin-bottom: 32px;
 }
 
+.hero-bar {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  position: relative;
+}
+
+.lang-toggle {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
 .badge {
   display: inline-block;
   background: var(--secondary);
@@ -312,6 +326,16 @@ kbd {
 }
 
 @media (max-width: 640px) {
+  .hero-bar {
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .lang-toggle {
+    position: static;
+    transform: none;
+  }
+
   .options {
     grid-template-columns: 1fr;
   }
@@ -323,7 +347,8 @@ kbd {
   }
 
   .choices-panel,
-  .story-card {
+  .story-card,
+  .game-card {
     padding: 20px;
   }
 }

@@ -11,6 +11,39 @@
   const H = canvas.height;
   const GROUND_Y = 310;
 
+  let currentLang = "pt";
+
+  const GAME_TEXT = {
+    pt: {
+      defaultTitle: "Aventura Interativa",
+      attackLabel: "Ataque",
+      winTitle: "🎉 Aventura Concluída!",
+      winSub: "Você completou a história! Clique no jogo para jogar novamente.",
+      loseTitle: "💫 Quase lá!",
+      loseSub: "Os guardiões te alcançaram. Clique no jogo para tentar de novo!",
+      objChaveDone: "Objetivo: 🗝️ Chave pega! Vá até a porta 🚪 à direita!",
+      objChaveWait: "Objetivo: Pegue a chave 🗝️ no alto e chegue à porta 🚪.",
+      objMapaDone: "Objetivo: 🗺️ Mapa encontrado! Vá até o ❌ brilhante!",
+      objMapaWait: "Objetivo: Pegue o mapa 🗺️ e siga até o ❌ do tesouro.",
+      objCaixaDone: "Objetivo: Guardiões afastados! Abra a caixa misteriosa 📦 no alto!",
+      objCaixaWait: (d) => `Objetivo: Afaste os guardiões (${d}/3) com cliques e abra a caixa 📦.`,
+    },
+    en: {
+      defaultTitle: "Interactive Adventure",
+      attackLabel: "Attack",
+      winTitle: "🎉 Adventure Complete!",
+      winSub: "You finished the story! Click the game to play again.",
+      loseTitle: "💫 Almost there!",
+      loseSub: "The guardians caught you. Click the game to try again!",
+      objChaveDone: "Goal: 🗝️ Key collected! Head to the door 🚪 on the right!",
+      objChaveWait: "Goal: Grab the key 🗝️ up high and reach the door 🚪.",
+      objMapaDone: "Goal: 🗺️ Map found! Head to the glowing ❌!",
+      objMapaWait: "Goal: Grab the map 🗺️ and reach the treasure ❌.",
+      objCaixaDone: "Goal: Guardians cleared! Open the mystery box 📦 up high!",
+      objCaixaWait: (d) => `Goal: Clear the guardians (${d}/3) by clicking and open the box 📦.`,
+    },
+  };
+
   const THEMES = {
     castelo: {
       skyTop: "#24273a",
@@ -19,7 +52,6 @@
       groundTop: "#7a7f99",
       platform: "#8d6e63",
       platformBorder: "#5d4037",
-      accent: "#f4d35e",
       enemyColor: "#9d4edd",
     },
     floresta: {
@@ -29,7 +61,6 @@
       groundTop: "#40916c",
       platform: "#8d5b4c",
       platformBorder: "#582f0e",
-      accent: "#52b788",
       enemyColor: "#5a189a",
     },
     praia: {
@@ -39,7 +70,6 @@
       groundTop: "#f4d58d",
       platform: "#d4a373",
       platformBorder: "#bc6c25",
-      accent: "#0096c7",
       enemyColor: "#e76f51",
     },
   };
@@ -50,21 +80,21 @@
       attackColor: "#f59e0b",
       attackRadius: 6,
       attackSpeed: 8.5,
-      attackName: "Estilingue",
+      attackName: { pt: "Estilingue", en: "Slingshot" },
     },
     mago: {
       emoji: "🧙",
       attackColor: "#8b5cf6",
       attackRadius: 8,
       attackSpeed: 7.5,
-      attackName: "Feitiço",
+      attackName: { pt: "Feitiço", en: "Magic Spell" },
     },
     cachorro: {
       emoji: "🐶",
       attackColor: "#ec4899",
       attackRadius: 10,
       attackSpeed: 9.5,
-      attackName: "Latido Sônico",
+      attackName: { pt: "Latido Sônico", en: "Sonic Bark" },
     },
   };
 
@@ -87,7 +117,7 @@
   function createGameState(config) {
     return {
       config: { ...config },
-      status: "playing", // "playing" | "won" | "lost"
+      status: "playing",
       player: {
         x: 42,
         y: GROUND_Y - 40,
@@ -130,22 +160,17 @@
   }
 
   function updateObjectiveText() {
+    if (!gameState) return;
+    const t = GAME_TEXT[currentLang];
     const ac = gameState.config.acontecimento;
     const defeated = gameState.enemies.filter((e) => !e.alive).length;
 
     if (ac === "chave") {
-      gameObjectiveEl.textContent = gameState.itemCollected
-        ? "Objetivo: 🗝️ Chave pega! Vá até a porta 🚪 à direita!"
-        : "Objetivo: Pegue a chave 🗝️ no alto e chegue à porta 🚪.";
+      gameObjectiveEl.textContent = gameState.itemCollected ? t.objChaveDone : t.objChaveWait;
     } else if (ac === "mapa") {
-      gameObjectiveEl.textContent = gameState.itemCollected
-        ? "Objetivo: 🗺️ Mapa encontrado! Vá até o ❌ brilhante!"
-        : "Objetivo: Pegue o mapa 🗺️ e siga até o ❌ do tesouro.";
+      gameObjectiveEl.textContent = gameState.itemCollected ? t.objMapaDone : t.objMapaWait;
     } else {
-      gameObjectiveEl.textContent =
-        defeated >= 3
-          ? "Objetivo: Guardiões afastados! Abra a caixa misteriosa 📦 no alto!"
-          : `Objetivo: Afaste os guardiões (${defeated}/3) com cliques e abra a caixa 📦.`;
+      gameObjectiveEl.textContent = defeated >= 3 ? t.objCaixaDone : t.objCaixaWait(defeated);
     }
   }
 
@@ -162,7 +187,6 @@
     const s = gameState;
     s.tick += 1;
 
-    // Update particles even when won/lost
     s.particles = s.particles.filter((p) => {
       p.x += p.vx;
       p.y += p.vy;
@@ -204,12 +228,10 @@
     p.vy += 0.52;
     if (p.vy > 12) p.vy = 12;
 
-    // Horizontal movement
     p.x += p.vx;
     if (p.x < 0) p.x = 0;
     if (p.x + p.w > W) p.x = W - p.w;
 
-    // Vertical movement & platform collision
     const prevBottom = p.y + p.h;
     p.y += p.vy;
     p.onGround = false;
@@ -233,7 +255,6 @@
     if (p.invuln > 0) p.invuln -= 1;
     if (p.cooldown > 0) p.cooldown -= 1;
 
-    // Projectiles
     s.projectiles = s.projectiles.filter((proj) => {
       proj.x += proj.vx;
       proj.y += proj.vy;
@@ -264,7 +285,6 @@
       return true;
     });
 
-    // Enemies
     for (const enemy of s.enemies) {
       if (!enemy.alive) continue;
       enemy.x += enemy.speed * enemy.dir;
@@ -289,7 +309,6 @@
       }
     }
 
-    // Story Objectives
     const ac = s.config.acontecimento;
     if (ac === "chave") {
       const keyBox = { x: 350, y: 145, w: 32, h: 32 };
@@ -334,7 +353,6 @@
 
     const lugar = gameState.config.lugar;
     if (lugar === "castelo") {
-      // Moon & castle towers
       ctx.fillStyle = "#fef3c7";
       ctx.beginPath();
       ctx.arc(650, 62, 26, 0, Math.PI * 2);
@@ -345,7 +363,6 @@
       ctx.fillRect(220, 180, 120, 130);
       ctx.fillRect(520, 120, 110, 190);
     } else if (lugar === "floresta") {
-      // Distant trees
       ctx.fillStyle = "rgba(45, 106, 79, 0.25)";
       [80, 210, 390, 560, 690].forEach((tx, idx) => {
         const th = 90 + (idx % 2) * 35;
@@ -357,7 +374,6 @@
         ctx.fill();
       });
     } else {
-      // Sun & ocean strip
       ctx.fillStyle = "#fde047";
       ctx.beginPath();
       ctx.arc(105, 65, 28, 0, Math.PI * 2);
@@ -367,13 +383,11 @@
       ctx.fillRect(0, GROUND_Y - 34, W, 34);
     }
 
-    // Ground
     ctx.fillStyle = theme.ground;
     ctx.fillRect(0, GROUND_Y, W, H - GROUND_Y);
     ctx.fillStyle = theme.groundTop;
     ctx.fillRect(0, GROUND_Y, W, 10);
 
-    // Platforms
     for (const plat of PLATFORMS) {
       ctx.fillStyle = theme.platform;
       ctx.fillRect(plat.x, plat.y, plat.w, plat.h);
@@ -427,13 +441,13 @@
 
   function draw() {
     const s = gameState;
+    const t = GAME_TEXT[currentLang];
     const theme = THEMES[s.config.lugar];
     const hero = HEROES[s.config.personagem];
 
     drawBackground(theme);
     drawObjectiveEntities();
 
-    // Enemies
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     for (const enemy of s.enemies) {
@@ -446,7 +460,6 @@
       ctx.fillText("👻", enemy.x + enemy.w / 2, enemy.y + enemy.h / 2 + 1);
     }
 
-    // Projectiles
     for (const proj of s.projectiles) {
       ctx.fillStyle = proj.color;
       ctx.beginPath();
@@ -454,7 +467,6 @@
       ctx.fill();
     }
 
-    // Player
     const p = s.player;
     if (p.invuln % 6 < 4) {
       ctx.save();
@@ -465,13 +477,11 @@
       ctx.restore();
     }
 
-    // Particles
     for (const part of s.particles) {
       ctx.fillStyle = part.color;
       ctx.fillRect(part.x, part.y, part.size, part.size);
     }
 
-    // HUD: Hearts & Attack info
     ctx.textAlign = "left";
     ctx.font = "18px Segoe UI Emoji, sans-serif";
     const heartsStr = "❤️".repeat(Math.max(0, p.hearts)) + "🤍".repeat(Math.max(0, 3 - p.hearts));
@@ -482,9 +492,8 @@
     ctx.fillStyle = "rgba(0,0,0,0.55)";
     ctx.fillRect(W - 185, 10, 172, 26);
     ctx.fillStyle = "#ffffff";
-    ctx.fillText(`Ataque: ${hero.attackName}`, W - 20, 24);
+    ctx.fillText(`${t.attackLabel}: ${hero.attackName[currentLang]}`, W - 20, 24);
 
-    // Win / Lost overlay
     if (s.status !== "playing") {
       ctx.fillStyle = "rgba(15, 23, 42, 0.72)";
       ctx.fillRect(0, 0, W, H);
@@ -492,21 +501,11 @@
       ctx.textAlign = "center";
       ctx.fillStyle = "#ffffff";
       ctx.font = "bold 30px Segoe UI, sans-serif";
-      ctx.fillText(
-        s.status === "won" ? "🎉 Aventura Concluída!" : "💫 Quase lá!",
-        W / 2,
-        H / 2 - 22
-      );
+      ctx.fillText(s.status === "won" ? t.winTitle : t.loseTitle, W / 2, H / 2 - 22);
 
       ctx.font = "16px Segoe UI, sans-serif";
       ctx.fillStyle = "#e2e8f0";
-      ctx.fillText(
-        s.status === "won"
-          ? "Você completou a história! Clique no jogo para jogar novamente."
-          : "Os guardiões te alcançaram. Clique no jogo para tentar de novo!",
-        W / 2,
-        H / 2 + 18
-      );
+      ctx.fillText(s.status === "won" ? t.winSub : t.loseSub, W / 2, H / 2 + 18);
     }
   }
 
@@ -516,10 +515,11 @@
     animId = requestAnimationFrame(loop);
   }
 
-  function startOrRestart(config, title) {
+  function startOrRestart(config, title, lang = currentLang) {
     if (animId) cancelAnimationFrame(animId);
+    currentLang = lang;
     activeConfig = { ...config };
-    gameTitleEl.textContent = title || "Aventura Interativa";
+    gameTitleEl.textContent = title || GAME_TEXT[currentLang].defaultTitle;
     gameState = createGameState(activeConfig);
     updateObjectiveText();
     gameSection.classList.remove("hidden");
@@ -530,7 +530,7 @@
   canvas.addEventListener("mousedown", (e) => {
     if (!gameState) return;
     if (gameState.status !== "playing") {
-      startOrRestart(activeConfig, gameTitleEl.textContent);
+      startOrRestart(activeConfig, gameTitleEl.textContent, currentLang);
       return;
     }
 
@@ -578,7 +578,7 @@
 
   btnReiniciar.addEventListener("click", () => {
     if (activeConfig) {
-      startOrRestart(activeConfig, gameTitleEl.textContent);
+      startOrRestart(activeConfig, gameTitleEl.textContent, currentLang);
     }
   });
 
@@ -589,9 +589,16 @@
   });
 
   window.startStoryGame = startOrRestart;
-  window.updateGameIfOpen = (config, title) => {
+  window.updateGameIfOpen = (config, title, lang = currentLang) => {
     if (isGameOpen()) {
-      startOrRestart(config, title);
+      startOrRestart(config, title, lang);
+    }
+  };
+  window.setGameLanguage = (lang, title) => {
+    currentLang = lang;
+    if (isGameOpen()) {
+      gameTitleEl.textContent = title || GAME_TEXT[currentLang].defaultTitle;
+      updateObjectiveText();
     }
   };
 })();
