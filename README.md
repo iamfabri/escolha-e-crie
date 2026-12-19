@@ -45,3 +45,9 @@ Primeiro, o jogador escolhe os elementos da narrativa (**quem**, **onde** e **o 
 ## 🌱 Status do projeto
 
 Este projeto é um **protótipo inicial** desenvolvido para uma atividade lúdica e interativa em sala de aula sobre **produção de texto e criatividade**.
+
+## Bugs e sugestões / Bugs and suggestions
+
+Achou um erro ou tem uma ideia? [Abra uma issue](https://github.com/iamfabri/escolha-e-crie/issues/new) contando o que esperava e o que aconteceu.
+
+Found a bug or have an idea? [Open an issue](https://github.com/iamfabri/escolha-e-crie/issues/new) and say what you expected and what happened.
