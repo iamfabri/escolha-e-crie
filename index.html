@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Escolha e Crie — Gerador de Histórias</title>
+  <meta name="description" content="Escolha personagem, lugar e acontecimento, monte a sua história e jogue a aventura que você criou." />
+  <meta name="color-scheme" content="light dark" />
+  <link rel="canonical" href="https://iamfabri.com/escolha-e-crie/" />
+  <link rel="icon" href="icon.svg" type="image/svg+xml" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://iamfabri.com/escolha-e-crie/" />
+  <meta property="og:title" content="Escolha e Crie" />
+  <meta property="og:description" content="Escolha personagem, lugar e acontecimento, monte a sua história e jogue a aventura que você criou." />
+  <meta property="og:locale" content="pt_BR" />
+  <meta property="og:locale:alternate" content="en_US" />
+  <meta property="og:image" content="https://iamfabri.com/escolha-e-crie/og.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Escolha e Crie: criança, mago e cachorro prontos para a aventura" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <span class="brand">
+      <img src="icon.svg" alt="" width="34" height="34" />
+      <span class="badge" data-i18n="badge">Jogo de Histórias</span>
+    </span>
+    <div class="lang-switch" role="group" aria-label="Idioma" data-i18n-label="ariaLang">
+      <button type="button" data-lang="pt" lang="pt-BR" aria-pressed="true">Português</button>
+      <button type="button" data-lang="en" lang="en" aria-pressed="false">English</button>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="hero">
+      <h1 data-i18n="mainTitle">Escolha e Crie</h1>
+      <p class="subtitle" data-i18n="subtitle">Pequenas escolhas podem gerar grandes histórias!</p>
+    </div>
+
+    <main>
+      <section id="choices" class="panel" aria-label="Escolhas da história" data-i18n-label="ariaChoices">
+        <canvas id="preview-canvas" class="scene" role="img" aria-label="Ilustração das escolhas feitas" data-i18n-label="ariaScene"></canvas>
+
+        <!-- Pergunta 1 -->
+        <div class="question-group">
+          <h2><span class="step" aria-hidden="true">1</span> <span id="q1" data-i18n="q1">Quem é o personagem?</span></h2>
+          <div class="options" data-category="personagem" role="group" aria-labelledby="q1">
+            <button type="button" class="option-card" data-value="crianca" aria-pressed="false">
+              <canvas class="option-art" aria-hidden="true"></canvas>
+              <span class="label" data-i18n="opt_crianca">Criança</span>
+            </button>
+            <button type="button" class="option-card" data-value="mago" aria-pressed="false">
+              <canvas class="option-art" aria-hidden="true"></canvas>
+              <span class="label" data-i18n="opt_mago">Mago</span>
+            </button>
+            <button type="button" class="option-card" data-value="cachorro" aria-pressed="false">
+              <canvas class="option-art" aria-hidden="true"></canvas>
+              <span class="label" data-i18n="opt_cachorro">Cachorro</span>
+            </button>
+          </div>
+          <p id="power-note" class="power-note" aria-live="polite"></p>
+        </div>
+
+        <!-- Pergunta 2 -->
+        <div class="question-group">
+          <h2><span class="step" aria-hidden="true">2</span> <span id="q2" data-i18n="q2">Onde a história acontece?</span></h2>
+          <div class="options" data-category="lugar" role="group" aria-labelledby="q2">
+            <button type="button" class="option-card" data-value="castelo" aria-pressed="false">
+              <canvas class="option-art" aria-hidden="true"></canvas>
+              <span class="label" data-i18n="opt_castelo">Castelo</span>
+            </button>
+            <button type="button" class="option-card" data-value="floresta" aria-pressed="false">
+              <canvas class="option-art" aria-hidden="true"></canvas>
+              <span class="label" data-i18n="opt_floresta">Floresta</span>
+            </button>
+            <button type="button" class="option-card" data-value="praia" aria-pressed="false">
+              <canvas class="option-art" aria-hidden="true"></canvas>
+              <span class="label" data-i18n="opt_praia">Praia</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Pergunta 3 -->
+        <div class="question-group">
+          <h2><span class="step" aria-hidden="true">3</span> <span id="q3" data-i18n="q3">O que acontece?</span></h2>
+          <div class="options" data-category="acontecimento" role="group" aria-labelledby="q3">
+            <button type="button" class="option-card" data-value="chave" aria-pressed="false">
+              <canvas class="option-art" aria-hidden="true"></canvas>
+              <span class="label" data-i18n="opt_chave">Encontrou uma chave</span>
+            </button>
+            <button type="button" class="option-card" data-value="mapa" aria-pressed="false">
+              <canvas class="option-art" aria-hidden="true"></canvas>
+              <span class="label" data-i18n="opt_mapa">Achou um mapa</span>
+            </button>
+            <button type="button" class="option-card" data-value="caixa" aria-pressed="false">
+              <canvas class="option-art" aria-hidden="true"></canvas>
+              <span class="label" data-i18n="opt_caixa">Recebeu uma caixa misteriosa</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="actions">
+          <p id="pick-status" class="pick-status" aria-live="polite"></p>
+          <button type="button" id="btn-sortear" class="btn btn-secondary" data-i18n="btnSortear">
+            🎲 Sortear tudo
+          </button>
+          <button type="button" id="btn-gerar" class="btn btn-primary" data-i18n="btnGerar" disabled>
+            ✨ Criar História
+          </button>
+        </div>
+      </section>
+
+      <section id="story-section" class="panel story hidden" aria-label="Sua história" data-i18n-label="ariaStory">
+        <canvas id="story-canvas" class="scene" aria-hidden="true"></canvas>
+        <div class="story-tags" id="story-tags"></div>
+        <h2 id="story-title" class="story-title" tabindex="-1"></h2>
+        <div id="story-body" class="story-body" aria-live="polite"></div>
+
+        <div class="story-actions">
+          <button type="button" id="btn-jogar" class="btn btn-play" data-i18n="btnJogar">
+            🎮 Jogar esta história!
+          </button>
+          <button type="button" id="btn-outra" class="btn btn-primary" data-i18n="btnOutra">
+            🔄 Gerar outra variação
+          </button>
+          <button type="button" id="btn-copiar" class="btn btn-secondary" data-i18n="btnCopiar">
+            📋 Copiar história
+          </button>
+          <button type="button" id="btn-escolhas" class="btn btn-secondary" data-i18n="btnEscolhas">
+            ✏️ Mudar as escolhas
+          </button>
+        </div>
+        <p id="copy-status" class="copy-status" role="status"></p>
+      </section>
+    </main>
+
+    <footer><a id="home-link" href="https://iamfabri.com/pt-br/">← iamfabri.com</a> · <a id="privacy-link" href="https://iamfabri.com/pt-br/privacy/">Privacidade</a> · <a id="contact-link" href="https://iamfabri.com/pt-br/contact/">Contato</a></footer>
+  </div>
+
+  <div id="game" class="game" role="dialog" aria-modal="true" aria-labelledby="game-title" hidden>
+    <header class="game-hud">
+      <div class="game-info">
+        <h2 id="game-title"></h2>
+        <p id="game-objective" aria-live="polite"></p>
+      </div>
+      <div class="game-status">
+        <span id="game-hearts" role="img"></span>
+        <span id="game-stars" role="img"></span>
+      </div>
+      <div class="game-buttons">
+        <button type="button" id="game-lang" class="hud-btn hud-lang"></button>
+        <button type="button" id="game-pause" class="hud-btn">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h4v16H6zm8 0h4v16h-4z"/></svg>
+        </button>
+        <button type="button" id="game-close" class="hud-btn">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5.6 3.5 6.4 6.400 6.4-6.400 2.100 2.100-6.4 6.400 6.4 6.400-2.100 2.100-6.400-6.400-6.400 6.400-2.100-2.100 6.400-6.400-6.400-6.400z"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <div id="game-stage" class="game-stage">
+      <canvas id="game-canvas" tabindex="0" role="application"></canvas>
+      <div id="game-toast" class="game-toast" role="status"></div>
+      <div id="game-screen" class="game-screen" hidden></div>
+    </div>
+
+    <div id="game-touch" class="game-touch">
+      <div class="pad">
+        <button type="button" data-k="left"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 3.5 4.5 12 17 20.500z"/></svg></button>
+        <button type="button" data-k="right"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3.5 19.500 12 7 20.500z"/></svg></button>
+      </div>
+      <div class="pad">
+        <button type="button" data-k="power" class="power"><span id="power-icon"></span><span id="power-label"></span></button>
+        <button type="button" data-k="jump"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21h6v-9h5l-8-9-8 9h5z"/></svg></button>
+      </div>
+    </div>
+  </div>
+
+  <script src="art.js"></script>
+  <script src="levels.js"></script>
+  <script src="engine.js"></script>
+  <script src="script.js"></script>
+  <script src="game.js"></script>
+  <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "0e0088aa34c24d6bae50ff8787f3a145"}'></script>
+</body>
+</html>
